@@ -1,0 +1,78 @@
+--- a/src/net/posix/pif.c
++++ b/src/net/posix/pif.c
+@@ -14,6 +14,9 @@
+ #ifdef __sun
+ #include <sys/sockio.h>
+ #endif
++#ifdef __HAIKU__
++#include <ifaddrs.h>
++#endif
+ #include <re_types.h>
+ #include <re_fmt.h>
+ #include <re_mbuf.h>
+@@ -26,6 +29,59 @@
+ #include <re_dbg.h>
+ 
+ 
++#ifdef __HAIKU__
++/*
++ * HAIKU NOTE: Haiku has no SIOCGIFCONF/SIOCGIFFLAGS/SIOCGIFADDR (the
++ * classic BSD socket ioctls the generic POSIX implementation below uses)
++ * and no ifr_ifru union member on struct ifreq. It does, however, have a
++ * working getifaddrs()/freeifaddrs() (confirmed present at configure
++ * time - see BUILD_LIBRE_ON_HAIKU.md), which is the modern, portable
++ * replacement for exactly this kind of interface enumeration - so this is
++ * a straight reimplementation of the same documented behaviour
++ * (IPv4-only, calls ifh() once per "up" interface, stops early if ifh()
++ * returns non-zero), not a redesign.
++ */
++int net_if_list(net_ifaddr_h *ifh, void *arg)
++{
++	struct ifaddrs *ifap = NULL, *ifa;
++	int err = 0;
++
++	if (0 != getifaddrs(&ifap)) {
++		err = errno;
++		DEBUG_WARNING("interface list: getifaddrs(): (%m)\n", err);
++		return err;
++	}
++
++	for (ifa = ifap; ifa; ifa = ifa->ifa_next) {
++		struct sa sa;
++
++		if (!ifa->ifa_addr)
++			continue;  /* some interfaces report no address at all */
++
++		if (ifa->ifa_addr->sa_family != AF_INET)
++			continue;  /* this function is documented IPv4-only,
++				    * same as the ioctl-based implementation */
++
++		if (!(ifa->ifa_flags & IFF_UP))
++			continue;
++
++		err = sa_set_sa(&sa, ifa->ifa_addr);
++		if (err) {
++			DEBUG_WARNING("if_list: sa_set_sa %m\n", err);
++			break;
++		}
++
++		if (ifh && ifh(ifa->ifa_name, &sa, arg))
++			break;
++	}
++
++	freeifaddrs(ifap);
++
++	return err;
++}
++
++#else /* __HAIKU__ */
++
+ /**
+  * Enumerate all network interfaces
+  *
+@@ -102,3 +158,5 @@
+ 
+ 	return err;
+ }
++
++#endif /* __HAIKU__ */

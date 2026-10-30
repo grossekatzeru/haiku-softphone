@@ -1,0 +1,130 @@
+Calls	Званкі
+Hide	Схаваць
+Contacts	Кантакты
+Address book	Адрасная кніга
+Contacts (~/people):	Кантакты (~/people):
+Save	Захаваць
+Call to:	Каму званіць:
+Waiting...	Чаканне...
+Cancel	Скасаваць
+SIP server:	SIP-сервер:
+Your address (AOR):	Ваш адрас (AOR):
+Login:	Лагін:
+Password:	Пароль:
+Profile	Профіль
+Syncing with the PBX...	Сінхранізацыя з АТС...
+Call	Выклік
+Settings saved, restarting...	Налады захаваны, перазапускаем...
+Skipped a stale call (the line was busy)	Прапушчаны састарэлы выклік (лінія была занятая)
+Incoming call from %from%	Уваходны званок ад %from%
+Answer	Адказаць
+Decline	Адхіліць
+Ready	Гатовы да працы
+Incoming	Уваходны
+Outgoing	Выходны
+The ~/people folder was not found	Папка ~/people не знойдзена
+There are no contacts in ~/people	У папцы ~/people няма кантактаў
+Work	Працоўны
+Work phone	Працоўны тэлефон
++ Add work phone...	+ Дадаць працоўны...
+Home	Хатні
+Home phone	Хатні тэлефон
++ Add home phone...	+ Дадаць хатні...
+Cell	Мабільны
+Mobile phone	Мабільны тэлефон
++ Add mobile phone...	+ Дадаць мабільны...
+Mail	Пошта
++ Add email...	+ Дадаць email...
+Enter the data:	Упішыце даныя:
+A call is already in progress	Ужо ёсць актыўны выклік
+Call error: %error%	Памылка выкліку: %error%
+Calling <%uri%>...	Звонім <%uri%>...
+Call ended	Размова завершана
+Startup error (%stage%): %error%	Памылка запуску (%stage%): %error%
+Registering...	Рэгіструемся...
+Registration error: %error%	Памылка рэгістрацыі: %error%
+Registration: %code% %reason%	Рэгістрацыя: %code% %reason%
+Error answering the call: %error%	Памылка адказу на званок: %error%
+Incoming call declined	Уваходны званок адхілены
+Progress: %code% %reason%	Прагрэс: %code% %reason%
+Call established	Размова ўсталявана
+Session closed	Сесія закрыта
+Session closed: %error%	Сесія закрыта: %error%
+Session closed: %code% %reason%	Сесія закрыта: %code% %reason%
+No audio output: %error%	Няма гукавога выхаду: %error%
+Ringtone: no audio output: %error%	Рынгтон: няма гукавога выхаду: %error%
+Media Roster is unavailable	Media Roster недаступны
+No audio input (microphone): %error%	Няма аўдыёўваходу (мікрафона): %error%
+Could not create the media recorder	Не ўдалося стварыць медыярэкордар
+The audio input has no free outputs: %error%	У аўдыёўваходу няма вольных выхадаў: %error%
+Could not connect the microphone: %error%	Не ўдалося падключыць мікрафон: %error%
+filters: %chain%	фільтры: %chain%
+no filters	без фільтраў
+low-pass filter OFF	ФНЧ ВЫКЛ
+plugins failed to load: %n% (see terminal)	не загружана плагінаў: %n% (падрабязнасці ў тэрмінале)
+Microphone capture started (%info%)	Захоп з мікрафона запушчаны (%info%)
+Incoming call	Уваходны званок
+Missed call	Прапушчаны званок
+Call in progress	Ідзе размова
+Call declined	Званок адхілены
+Show window	Паказаць акно
+Hide window	Схаваць акно
+Quit	Выхад
+headphones: %chain%	навушнікі: %chain%
+Info	Інфо
+Verbose	Падрабязна
+Keep a log	Весці журнал
+Logging to file: %file%	Журнал пішацца ў файл: %file%
+Logging stopped	Запіс журнала спынены
+Log file is full, logging stopped	Файл журнала запоўнены, запіс спынены
+Log settings	Налады журнала
+Settings	Налады
+About	Пра прыкладанне
+Help	Даведка
+First RTP packet: payload type %pt%, %n% bytes, from %from%	Першы RTP-пакет: тып нагрузкі %pt%, %n% байт, ад %from%
+Unsupported audio codec from the PBX (payload type %pt%)	Непадтрыманы гукавы кодэк ад АТС (тып нагрузкі %pt%)
+Recording started: %file%	Запіс пачаты: %file%
+Recording saved: %file%	Запіс захаваны: %file%
+Could not start recording: %file%	Не ўдалося пачаць запіс: %file%
+Record the call	Запісаць размову
+Mute the microphone	Выключыць мікрафон
+Add to address book	Дадаць у адрасную кнігу
+Name:	Імя:
+Number type:	Тып нумара:
+Number:	Нумар:
+Company:	Кампанія:
+Call back	Перазваніць
+Listen to the recording	Праслухаць запіс
+Copy number	Скапіяваць нумар
+Add to address book...	Дадаць у адрасную кнігу...
+Show in Tracker	Паказаць у Tracker
+Audio parameters	Аўдыё параметры
+Microphone	Мікрафон
+Headphones	Навушнікі
+Changes apply from the next call	Змены ўступяць у сілу з наступнага званка
+Close	Закрыць
+Select plugin...	Абярыце плагін...
+Plugin settings	Налады плагіна
+Locale	Лакаль
+Default	Па змаўчанні
+Audio	Аўдыё
+Language	Мова
+The language will change after the program restarts.	Мова зменіцца пасля перазапуску праграмы.
+Later	Пазней
+Restart	Перазапусціць
+This plugin has no adjustable parameters	У гэтага плагіна няма наладжвальных параметраў
+Reset	Скінуць
+Beta version	Бэта-версія
+About the program	Пра праграму
+A SIP softphone for Haiku OS. It registers on a SIP server (for example Asterisk or FreePBX), makes and receives calls, records conversations and improves the sound with plugins.	SIP-софтфон для Haiku OS. Рэгіструецца на SIP-серверы (напрыклад, Asterisk або FreePBX), робіць і прымае званкі, запісвае размовы і паляпшае гук з дапамогай плагінаў.
+Audio and codecs	Гук і кодэкі
+Codec: G.711 µ-law (PCMU), 8 kHz, mono. G.711 A-law (PCMA) is also accepted when receiving. There is no encryption (SRTP/TLS).	Кодэк: G.711 µ-law (PCMU), 8 кГц, мона. Пры прыёме таксама падтрымліваецца G.711 A-law (PCMA). Шыфравання (SRTP/TLS) няма.
+Plugins	Плагіны
+Sound filters work separately on the microphone and on the headphones. Choose and tune them in Settings → Audio.	Фільтры гуку працуюць асобна для мікрафона і для навушнікаў. Выбар і налада — у меню Налады → Аўдыё.
+SIP library	SIP-бібліятэка
+SIP, SDP and RTP are handled by libre (re) by Alfred E. Heggestad (Creytiv.com) and contributors, now developed in the baresip project: https://github.com/baresip/re (BSD 3-Clause license).	SIP, SDP і RTP забяспечвае libre (re) Альфрэда Э. Хегестада (Creytiv.com) і іншых удзельнікаў, цяпер развіваецца ў праекце baresip: https://github.com/baresip/re (ліцэнзія BSD 3-Clause).
+License	Ліцэнзія
+Haiku Softphone is free software under the MIT license.	Haiku Softphone — свабоднае праграмнае забеспячэнне пад ліцэнзіяй MIT.
+Made with AI	Створана з дапамогай ШІ
+This program was created with the help of Claude, an AI assistant by Anthropic.	Гэта праграма створана з дапамогай Claude — ШІ-асістэнта кампаніі Anthropic.
+Could not copy a plugin (see the plugins folder of the program)	Не ўдалося скапіяваць плагін (гл. папку plugins праграмы)

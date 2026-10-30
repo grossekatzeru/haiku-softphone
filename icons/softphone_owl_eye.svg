@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<defs>
+<linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07a43"/><stop offset="1" stop-color="#7a4f26"/></linearGradient>
+<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf0d6"/><stop offset="1" stop-color="#ead5a6"/></linearGradient>
+<linearGradient id="iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc233"/><stop offset="1" stop-color="#e8890c"/></linearGradient>
+<linearGradient id="ph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a8cf0"/><stop offset="1" stop-color="#1f56c4"/></linearGradient>
+</defs>
+<path d="M2 32 A30 30 0 1 0 62 32 A30 30 0 1 0 2 32 Z" fill="#7a4f26"/>
+<path d="M6 32 A26 26 0 1 0 58 32 A26 26 0 1 0 6 32 Z" fill="url(#face)"/>
+<path d="M15 32 A17 17 0 1 0 49 32 A17 17 0 1 0 15 32 Z" fill="url(#iris)"/>
+<path d="M23.5 32 A8.5 8.5 0 1 0 40.5 32 A8.5 8.5 0 1 0 23.5 32 Z" fill="#1b1209"/>
+<path d="M21.8 26 A4.2 4.2 0 1 0 30.2 26 A4.2 4.2 0 1 0 21.8 26 Z" fill="#ffffff"/>
+</svg>

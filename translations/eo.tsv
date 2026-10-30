@@ -1,0 +1,130 @@
+Calls	Vokoj
+Hide	Kaŝi
+Contacts	Kontaktoj
+Address book	Adresaro
+Contacts (~/people):	Kontaktoj (~/people):
+Save	Konservi
+Call to:	Voki al:
+Waiting...	Atendado...
+Cancel	Nuligi
+SIP server:	SIP-servilo:
+Your address (AOR):	Via adreso (AOR):
+Login:	Salutnomo:
+Password:	Pasvorto:
+Profile	Profilo
+Syncing with the PBX...	Sinkronigo kun la centralo...
+Call	Voki
+Settings saved, restarting...	Agordoj konservitaj, restartigo...
+Skipped a stale call (the line was busy)	Preterlasita malnova voko (la linio estis okupata)
+Incoming call from %from%	Envenanta voko de %from%
+Answer	Respondi
+Decline	Rifuzi
+Ready	Preta
+Incoming	Envenanta
+Outgoing	Elira
+The ~/people folder was not found	La dosierujo ~/people ne troviĝis
+There are no contacts in ~/people	En ~/people ne estas kontaktoj
+Work	Laboro
+Work phone	Labortelefono
++ Add work phone...	+ Aldoni labortelefonon...
+Home	Hejmo
+Home phone	Hejmtelefono
++ Add home phone...	+ Aldoni hejmtelefonon...
+Cell	Poŝtelefono
+Mobile phone	Movebla telefono
++ Add mobile phone...	+ Aldoni poŝtelefonon...
+Mail	Retpoŝto
++ Add email...	+ Aldoni retpoŝton...
+Enter the data:	Enigu la datumojn:
+A call is already in progress	Voko jam daŭras
+Call error: %error%	Voka eraro: %error%
+Calling <%uri%>...	Vokado de <%uri%>...
+Call ended	Voko finiĝis
+Startup error (%stage%): %error%	Eraro de ekfunkciigo (%stage%): %error%
+Registering...	Registrado...
+Registration error: %error%	Registra eraro: %error%
+Registration: %code% %reason%	Registrado: %code% %reason%
+Error answering the call: %error%	Eraro dum respondo al la voko: %error%
+Incoming call declined	Envenanta voko rifuzita
+Progress: %code% %reason%	Progreso: %code% %reason%
+Call established	Voko establita
+Session closed	Seanco fermita
+Session closed: %error%	Seanco fermita: %error%
+Session closed: %code% %reason%	Seanco fermita: %code% %reason%
+No audio output: %error%	Neniu son-eligo: %error%
+Ringtone: no audio output: %error%	Sonorilo: neniu son-eligo: %error%
+Media Roster is unavailable	Media Roster ne disponeblas
+No audio input (microphone): %error%	Neniu son-enigo (mikrofono): %error%
+Could not create the media recorder	Ne eblis krei la aŭdvidaĵan registrilon
+The audio input has no free outputs: %error%	La son-enigo ne havas liberajn elirojn: %error%
+Could not connect the microphone: %error%	Ne eblis konekti la mikrofonon: %error%
+filters: %chain%	filtriloj: %chain%
+no filters	sen filtriloj
+low-pass filter OFF	malalt-pasa filtrilo MALŜALTITA
+plugins failed to load: %n% (see terminal)	ne ŝargiĝis kromprogramoj: %n% (vidu terminalon)
+Microphone capture started (%info%)	Mikrofona registrado komenciĝis (%info%)
+Incoming call	Envenanta voko
+Missed call	Maltrafita voko
+Call in progress	Voko daŭras
+Call declined	Voko rifuzita
+Show window	Montri la fenestron
+Hide window	Kaŝi la fenestron
+Quit	Eliri
+headphones: %chain%	kapaŭskultiloj: %chain%
+Info	Informoj
+Verbose	Detale
+Keep a log	Konservi protokolon
+Logging to file: %file%	Protokolo estas skribata al dosiero: %file%
+Logging stopped	Protokolado haltis
+Log file is full, logging stopped	Protokola dosiero plena, protokolado haltis
+Log settings	Protokolaj agordoj
+Settings	Agordoj
+About	Pri la programo
+Help	Helpo
+First RTP packet: payload type %pt%, %n% bytes, from %from%	Unua RTP-pakaĵo: ŝarĝa tipo %pt%, %n% bajtoj, de %from%
+Unsupported audio codec from the PBX (payload type %pt%)	Nesubtenata sonkodeko de la centralo (ŝarĝa tipo %pt%)
+Recording started: %file%	Registrado komenciĝis: %file%
+Recording saved: %file%	Registrado konservita: %file%
+Could not start recording: %file%	Ne eblis komenci registradon: %file%
+Record the call	Registri la vokon
+Mute the microphone	Silentigi la mikrofonon
+Add to address book	Aldoni al adresaro
+Name:	Nomo:
+Number type:	Tipo de numero:
+Number:	Numero:
+Company:	Kompanio:
+Call back	Revoki
+Listen to the recording	Aŭskulti la registraĵon
+Copy number	Kopii la numeron
+Add to address book...	Aldoni al adresaro...
+Show in Tracker	Montri en Tracker
+Audio parameters	Sonaj parametroj
+Microphone	Mikrofono
+Headphones	Kapaŭskultiloj
+Changes apply from the next call	Ŝanĝoj validos ekde la sekva voko
+Close	Fermi
+Select plugin...	Elektu kromprogramon...
+Plugin settings	Agordoj de la kromprogramo
+Locale	Lokaĵaro
+Default	Defaŭlte
+Audio	Sono
+Language	Lingvo
+The language will change after the program restarts.	La lingvo ŝanĝiĝos post restarto de la programo.
+Later	Poste
+Restart	Restartigi
+This plugin has no adjustable parameters	Ĉi tiu kromprogramo ne havas ĝeneblajn parametrojn
+Reset	Restarigi
+Beta version	Beta versio
+About the program	Pri la programo
+A SIP softphone for Haiku OS. It registers on a SIP server (for example Asterisk or FreePBX), makes and receives calls, records conversations and improves the sound with plugins.	SIP-softfono por Haiku OS. Ĝi registriĝas ĉe SIP-servilo (ekzemple Asterisk aŭ FreePBX), faras kaj ricevas vokojn, registras konversaciojn kaj plibonigas la sonon per kromprogramoj.
+Audio and codecs	Sono kaj kodekoj
+Codec: G.711 µ-law (PCMU), 8 kHz, mono. G.711 A-law (PCMA) is also accepted when receiving. There is no encryption (SRTP/TLS).	Kodeko: G.711 µ-law (PCMU), 8 kHz, mono. Ĉe ricevo ankaŭ akceptiĝas G.711 A-law (PCMA). Ne ekzistas ĉifrado (SRTP/TLS).
+Plugins	Kromprogramoj
+Sound filters work separately on the microphone and on the headphones. Choose and tune them in Settings → Audio.	Sonfiltriloj funkcias aparte por la mikrofono kaj por la kapaŭskultiloj. Elektu kaj agordu ilin en Agordoj → Sono.
+SIP library	SIP-biblioteko
+SIP, SDP and RTP are handled by libre (re) by Alfred E. Heggestad (Creytiv.com) and contributors, now developed in the baresip project: https://github.com/baresip/re (BSD 3-Clause license).	SIP, SDP kaj RTP estas traktataj de libre (re) de Alfred E. Heggestad (Creytiv.com) kaj kontribuintoj, nun evoluigata en la projekto baresip: https://github.com/baresip/re (permesilo BSD 3-Clause).
+License	Permesilo
+Haiku Softphone is free software under the MIT license.	Haiku Softphone estas libera programaro sub la permesilo MIT.
+Made with AI	Kreita per AI
+This program was created with the help of Claude, an AI assistant by Anthropic.	Ĉi tiu programo estis kreita helpe de Claude, AI-asistanto de Anthropic.
+Could not copy a plugin (see the plugins folder of the program)	Ne eblis kopii kromprogramon (vidu la dosierujon plugins de la programo)

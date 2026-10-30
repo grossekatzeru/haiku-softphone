@@ -1,0 +1,130 @@
+Calls	Звонки
+Hide	Скрыть
+Contacts	Контакты
+Address book	Адресная книга
+Contacts (~/people):	Контакты (~/people):
+Save	Сохранить
+Call to:	Кому звонить:
+Waiting...	Ожидание...
+Cancel	Отмена
+SIP server:	SIP-сервер:
+Your address (AOR):	Свой адрес (AOR):
+Login:	Логин:
+Password:	Пароль:
+Profile	Профиль
+Syncing with the PBX...	Синхронизация с АТС...
+Call	Вызов
+Settings saved, restarting...	Настройки сохранены, перезапускаем...
+Skipped a stale call (the line was busy)	Пропущен устаревший вызов (линия была занята)
+Incoming call from %from%	Входящий звонок от %from%
+Answer	Ответить
+Decline	Отклонить
+Ready	Готов к работе
+Incoming	Входящий
+Outgoing	Исходящий
+The ~/people folder was not found	Папка ~/people не найдена
+There are no contacts in ~/people	В папке ~/people нет контактов
+Work	Рабочий
+Work phone	Рабочий телефон
++ Add work phone...	+ Добавить рабочий...
+Home	Домашний
+Home phone	Домашний телефон
++ Add home phone...	+ Добавить домашний...
+Cell	Мобильный
+Mobile phone	Мобильный телефон
++ Add mobile phone...	+ Добавить мобильный...
+Mail	Почта
++ Add email...	+ Добавить Email...
+Enter the data:	Впишите данные:
+A call is already in progress	Уже есть активный вызов
+Call error: %error%	Ошибка вызова: %error%
+Calling <%uri%>...	Звоним <%uri%>...
+Call ended	Разговор завершён
+Startup error (%stage%): %error%	Ошибка запуска (%stage%): %error%
+Registering...	Регистрируемся...
+Registration error: %error%	Ошибка регистрации: %error%
+Registration: %code% %reason%	Регистрация: %code% %reason%
+Error answering the call: %error%	Ошибка ответа на звонок: %error%
+Incoming call declined	Входящий звонок отклонён
+Progress: %code% %reason%	Прогресс: %code% %reason%
+Call established	Разговор установлен
+Session closed	Сессия закрыта
+Session closed: %error%	Сессия закрыта: %error%
+Session closed: %code% %reason%	Сессия закрыта: %code% %reason%
+No audio output: %error%	Нет звукового выхода: %error%
+Ringtone: no audio output: %error%	Рингтон: нет звукового выхода: %error%
+Media Roster is unavailable	Media Roster недоступен
+No audio input (microphone): %error%	Нет аудиовхода (микрофона): %error%
+Could not create the media recorder	Не удалось создать медиа-рекордер
+The audio input has no free outputs: %error%	У аудиовхода нет свободных выходов: %error%
+Could not connect the microphone: %error%	Не удалось подключить микрофон: %error%
+filters: %chain%	фильтры: %chain%
+no filters	без фильтров
+low-pass filter OFF	ФНЧ ВЫКЛ
+plugins failed to load: %n% (see terminal)	не загружено плагинов: %n% (подробности в терминале)
+Microphone capture started (%info%)	Захват с микрофона запущен (%info%)
+Incoming call	Входящий звонок
+Missed call	Пропущенный звонок
+Call in progress	Идёт разговор
+Call declined	Звонок отклонён
+Show window	Показать окно
+Hide window	Скрыть окно
+Quit	Выход
+headphones: %chain%	наушники: %chain%
+Info	Инфо
+Verbose	Подробно
+Keep a log	Вести журнал
+Logging to file: %file%	Журнал пишется в файл: %file%
+Logging stopped	Запись журнала остановлена
+Log file is full, logging stopped	Файл журнала переполнен, запись остановлена
+Log settings	Настройки журнала
+Settings	Настройки
+About	О приложении
+Help	Справка
+First RTP packet: payload type %pt%, %n% bytes, from %from%	Первый RTP-пакет: тип нагрузки %pt%, %n% байт, от %from%
+Unsupported audio codec from the PBX (payload type %pt%)	Неподдерживаемый звуковой кодек от АТС (тип нагрузки %pt%)
+Recording started: %file%	Запись начата: %file%
+Recording saved: %file%	Запись сохранена: %file%
+Could not start recording: %file%	Не удалось начать запись: %file%
+Record the call	Записать разговор
+Mute the microphone	Выключить микрофон
+Add to address book	Добавить в адресную книгу
+Name:	Имя:
+Number type:	Тип номера:
+Number:	Номер:
+Company:	Компания:
+Call back	Перезвонить
+Listen to the recording	Прослушать запись
+Copy number	Скопировать номер
+Add to address book...	Добавить в адресную книгу...
+Show in Tracker	Показать в Tracker
+Audio parameters	Аудио параметры
+Microphone	Микрофон
+Headphones	Наушники
+Changes apply from the next call	Изменения вступят в силу со следующего звонка
+Close	Закрыть
+Select plugin...	Выберите плагин...
+Plugin settings	Настройки плагина
+Locale	Локаль
+Default	По умолчанию
+Audio	Аудио
+Language	Язык
+The language will change after the program restarts.	Язык изменится после перезапуска программы.
+Later	Позже
+Restart	Перезапустить
+This plugin has no adjustable parameters	У этого плагина нет настраиваемых параметров
+Reset	Сбросить
+Beta version	Бета-версия
+About the program	О программе
+A SIP softphone for Haiku OS. It registers on a SIP server (for example Asterisk or FreePBX), makes and receives calls, records conversations and improves the sound with plugins.	SIP-софтфон для Haiku OS. Регистрируется на SIP-сервере (например, Asterisk или FreePBX), совершает и принимает звонки, записывает разговоры и улучшает звук с помощью плагинов.
+Audio and codecs	Звук и кодеки
+Codec: G.711 µ-law (PCMU), 8 kHz, mono. G.711 A-law (PCMA) is also accepted when receiving. There is no encryption (SRTP/TLS).	Кодек: G.711 µ-law (PCMU), 8 кГц, моно. При приёме также поддерживается G.711 A-law (PCMA). Шифрования (SRTP/TLS) нет.
+Plugins	Плагины
+Sound filters work separately on the microphone and on the headphones. Choose and tune them in Settings → Audio.	Фильтры звука работают отдельно для микрофона и для наушников. Выбор и настройка — в меню Настройки → Аудио.
+SIP library	SIP-библиотека
+SIP, SDP and RTP are handled by libre (re) by Alfred E. Heggestad (Creytiv.com) and contributors, now developed in the baresip project: https://github.com/baresip/re (BSD 3-Clause license).	SIP, SDP и RTP обеспечивает libre (re) Альфреда Э. Хеггестада (Creytiv.com) и других участников, сейчас развивается в проекте baresip: https://github.com/baresip/re (лицензия BSD 3-Clause).
+License	Лицензия
+Haiku Softphone is free software under the MIT license.	Haiku Softphone — свободное программное обеспечение под лицензией MIT.
+Made with AI	Создано с помощью ИИ
+This program was created with the help of Claude, an AI assistant by Anthropic.	Эта программа создана с помощью Claude — ИИ-ассистента компании Anthropic.
+Could not copy a plugin (see the plugins folder of the program)	Не удалось скопировать плагин (см. папку plugins программы)

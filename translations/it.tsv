@@ -1,0 +1,130 @@
+Calls	Chiamate
+Hide	Nascondi
+Contacts	Contatti
+Address book	Rubrica
+Contacts (~/people):	Contatti (~/people):
+Save	Salva
+Call to:	Chiama:
+Waiting...	In attesa...
+Cancel	Annulla
+SIP server:	Server SIP:
+Your address (AOR):	Il tuo indirizzo (AOR):
+Login:	Utente:
+Password:	Password:
+Profile	Profilo
+Syncing with the PBX...	Sincronizzazione con il centralino...
+Call	Chiama
+Settings saved, restarting...	Impostazioni salvate, riavvio...
+Skipped a stale call (the line was busy)	Chiamata obsoleta ignorata (la linea era occupata)
+Incoming call from %from%	Chiamata in arrivo da %from%
+Answer	Rispondi
+Decline	Rifiuta
+Ready	Pronto
+Incoming	In arrivo
+Outgoing	In uscita
+The ~/people folder was not found	La cartella ~/people non è stata trovata
+There are no contacts in ~/people	Non ci sono contatti in ~/people
+Work	Lavoro
+Work phone	Telefono di lavoro
++ Add work phone...	+ Aggiungi telefono di lavoro...
+Home	Casa
+Home phone	Telefono di casa
++ Add home phone...	+ Aggiungi telefono di casa...
+Cell	Cellulare
+Mobile phone	Telefono cellulare
++ Add mobile phone...	+ Aggiungi cellulare...
+Mail	E-mail
++ Add email...	+ Aggiungi e-mail...
+Enter the data:	Inserisci i dati:
+A call is already in progress	Una chiamata è già in corso
+Call error: %error%	Errore di chiamata: %error%
+Calling <%uri%>...	Chiamata a <%uri%>...
+Call ended	Chiamata terminata
+Startup error (%stage%): %error%	Errore di avvio (%stage%): %error%
+Registering...	Registrazione...
+Registration error: %error%	Errore di registrazione: %error%
+Registration: %code% %reason%	Registrazione: %code% %reason%
+Error answering the call: %error%	Errore nella risposta alla chiamata: %error%
+Incoming call declined	Chiamata in arrivo rifiutata
+Progress: %code% %reason%	Avanzamento: %code% %reason%
+Call established	Chiamata stabilita
+Session closed	Sessione chiusa
+Session closed: %error%	Sessione chiusa: %error%
+Session closed: %code% %reason%	Sessione chiusa: %code% %reason%
+No audio output: %error%	Nessuna uscita audio: %error%
+Ringtone: no audio output: %error%	Suoneria: nessuna uscita audio: %error%
+Media Roster is unavailable	Media Roster non disponibile
+No audio input (microphone): %error%	Nessun ingresso audio (microfono): %error%
+Could not create the media recorder	Impossibile creare il registratore multimediale
+The audio input has no free outputs: %error%	L'ingresso audio non ha uscite libere: %error%
+Could not connect the microphone: %error%	Impossibile collegare il microfono: %error%
+filters: %chain%	filtri: %chain%
+no filters	nessun filtro
+low-pass filter OFF	filtro passa-basso DISATTIVATO
+plugins failed to load: %n% (see terminal)	plugin non caricati: %n% (vedi terminale)
+Microphone capture started (%info%)	Acquisizione dal microfono avviata (%info%)
+Incoming call	Chiamata in arrivo
+Missed call	Chiamata persa
+Call in progress	Chiamata in corso
+Call declined	Chiamata rifiutata
+Show window	Mostra finestra
+Hide window	Nascondi finestra
+Quit	Esci
+headphones: %chain%	cuffie: %chain%
+Info	Info
+Verbose	Dettagliato
+Keep a log	Tieni un registro
+Logging to file: %file%	Registro nel file: %file%
+Logging stopped	Registrazione interrotta
+Log file is full, logging stopped	File di registro pieno, registrazione interrotta
+Log settings	Impostazioni del registro
+Settings	Impostazioni
+About	Informazioni
+Help	Guida
+First RTP packet: payload type %pt%, %n% bytes, from %from%	Primo pacchetto RTP: tipo di payload %pt%, %n% byte, da %from%
+Unsupported audio codec from the PBX (payload type %pt%)	Codec audio del PBX non supportato (tipo di payload %pt%)
+Recording started: %file%	Registrazione avviata: %file%
+Recording saved: %file%	Registrazione salvata: %file%
+Could not start recording: %file%	Impossibile avviare la registrazione: %file%
+Record the call	Registra la chiamata
+Mute the microphone	Disattiva il microfono
+Add to address book	Aggiungi alla rubrica
+Name:	Nome:
+Number type:	Tipo di numero:
+Number:	Numero:
+Company:	Azienda:
+Call back	Richiama
+Listen to the recording	Ascolta la registrazione
+Copy number	Copia il numero
+Add to address book...	Aggiungi alla rubrica...
+Show in Tracker	Mostra in Tracker
+Audio parameters	Parametri audio
+Microphone	Microfono
+Headphones	Cuffie
+Changes apply from the next call	Le modifiche valgono dalla prossima chiamata
+Close	Chiudi
+Select plugin...	Scegli plugin...
+Plugin settings	Impostazioni del plugin
+Locale	Lingua/regione
+Default	Predefinito
+Audio	Audio
+Language	Lingua
+The language will change after the program restarts.	La lingua cambierà dopo il riavvio del programma.
+Later	Più tardi
+Restart	Riavvia
+This plugin has no adjustable parameters	Questo plugin non ha parametri regolabili
+Reset	Ripristina
+Beta version	Versione beta
+About the program	Informazioni sul programma
+A SIP softphone for Haiku OS. It registers on a SIP server (for example Asterisk or FreePBX), makes and receives calls, records conversations and improves the sound with plugins.	Un softphone SIP per Haiku OS. Si registra su un server SIP (per esempio Asterisk o FreePBX), effettua e riceve chiamate, registra le conversazioni e migliora l'audio con i plugin.
+Audio and codecs	Audio e codec
+Codec: G.711 µ-law (PCMU), 8 kHz, mono. G.711 A-law (PCMA) is also accepted when receiving. There is no encryption (SRTP/TLS).	Codec: G.711 µ-law (PCMU), 8 kHz, mono. In ricezione è accettato anche G.711 A-law (PCMA). Non c'è cifratura (SRTP/TLS).
+Plugins	Plugin
+Sound filters work separately on the microphone and on the headphones. Choose and tune them in Settings → Audio.	I filtri audio agiscono separatamente sul microfono e sulle cuffie. Si scelgono e si regolano in Impostazioni → Audio.
+SIP library	Libreria SIP
+SIP, SDP and RTP are handled by libre (re) by Alfred E. Heggestad (Creytiv.com) and contributors, now developed in the baresip project: https://github.com/baresip/re (BSD 3-Clause license).	SIP, SDP e RTP sono gestiti da libre (re) di Alfred E. Heggestad (Creytiv.com) e collaboratori, oggi sviluppata nel progetto baresip: https://github.com/baresip/re (licenza BSD a 3 clausole).
+License	Licenza
+Haiku Softphone is free software under the MIT license.	Haiku Softphone è software libero con licenza MIT.
+Made with AI	Creato con l'IA
+This program was created with the help of Claude, an AI assistant by Anthropic.	Questo programma è stato creato con l'aiuto di Claude, un assistente IA di Anthropic.
+Could not copy a plugin (see the plugins folder of the program)	Impossibile copiare un plugin (vedi la cartella plugins del programma)
