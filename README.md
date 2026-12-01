@@ -239,7 +239,7 @@ Deskbar не появится.
 ```sh
 tools/make_hpkg.sh              # собрать всё и упаковать
 tools/make_hpkg.sh --no-build   # упаковать уже собранное
-VERSION=0.9.1~beta2 tools/make_hpkg.sh
+VERSION=1.0.1 tools/make_hpkg.sh
 ```
 
 Скрипт (запускать на Haiku) собирает программу, каталоги переводов и все

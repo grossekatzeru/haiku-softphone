@@ -245,7 +245,7 @@ Il programma è pensato per essere installato da un pacchetto in
 ```sh
 tools/make_hpkg.sh              # compila tutto e crea il pacchetto
 tools/make_hpkg.sh --no-build   # impacchetta ciò che è già compilato
-VERSION=0.9.1~beta2 tools/make_hpkg.sh
+VERSION=1.0.1 tools/make_hpkg.sh
 ```
 
 Lo script (da eseguire su Haiku) compila il programma, i cataloghi di

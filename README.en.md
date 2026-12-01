@@ -232,7 +232,7 @@ The program is meant to be installed by a package into `/boot/system/apps/Haiku-
 ```sh
 tools/make_hpkg.sh              # build everything and package it
 tools/make_hpkg.sh --no-build   # package what is already built
-VERSION=0.9.1~beta2 tools/make_hpkg.sh
+VERSION=1.0.1 tools/make_hpkg.sh
 ```
 
 The script (run it on Haiku) builds the program, the translation catalogs

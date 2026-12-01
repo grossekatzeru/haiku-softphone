@@ -114,7 +114,7 @@ Later	Позже
 Restart	Перезапустить
 This plugin has no adjustable parameters	У этого плагина нет настраиваемых параметров
 Reset	Сбросить
-Beta version	Бета-версия
+Version 1.0	Версия 1.0
 About the program	О программе
 A SIP softphone for Haiku OS. It registers on a SIP server (for example Asterisk or FreePBX), makes and receives calls, records conversations and improves the sound with plugins.	SIP-софтфон для Haiku OS. Регистрируется на SIP-сервере (например, Asterisk или FreePBX), совершает и принимает звонки, записывает разговоры и улучшает звук с помощью плагинов.
 Audio and codecs	Звук и кодеки

@@ -30,7 +30,7 @@ HelpWindow::HelpWindow(BRect frame, BMessenger owner)
     BFont plain(be_plain_font);
     int32 end = text->TextLength();
     text->SetFontAndColor(end, end, &plain);
-    _Add(text, B_TRANSLATE("Beta version"), false);
+    _Add(text, B_TRANSLATE("Version 1.0"), false);
 
     _Add(text, B_TRANSLATE("About the program"), true);
     _Add(text, B_TRANSLATE("A SIP softphone for Haiku OS. It registers on a SIP server (for example Asterisk or FreePBX), makes and receives calls, records conversations and improves the sound with plugins."), false);

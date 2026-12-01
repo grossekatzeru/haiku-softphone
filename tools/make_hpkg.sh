@@ -4,7 +4,7 @@
 #   tools/make_hpkg.sh                  собрать всё и упаковать
 #   tools/make_hpkg.sh --no-build       упаковать то, что уже собрано
 #   tools/make_hpkg.sh --stage-only     только подготовить каталог пакета
-#   VERSION=0.9.1~beta2 tools/make_hpkg.sh
+#   VERSION=1.0.1 tools/make_hpkg.sh
 #   LIBRE_DIR=~/re/build tools/make_hpkg.sh     где лежит libre.so
 #
 # Что кладётся в пакет (корень пакета = /boot/system):
@@ -20,7 +20,7 @@
 set -e
 
 NAME=haiku_softphone
-VERSION="${VERSION:-0.9.0~beta1}"          # формат Haiku: X.Y.Z~предрелиз
+VERSION="${VERSION:-1.0.0}"          # формат Haiku: X.Y.Z (предрелиз - X.Y.Z~beta1)
 REVISION="${REVISION:-1}"
 ARCH="${ARCH:-$(getarch 2>/dev/null || uname -m)}"
 PACKAGER="Stanislav Korobov <grossekatze1@gmail.com>"
