@@ -116,7 +116,8 @@ sip_engine.*         il motore: SIP/RTP (libre), Media Kit, G.711,
                      registrazione, catene di plugin; non conosce la finestra
                      (solo messaggi)
 recorder.*           registrazione della chiamata in WAV stereo
-audio_window.*       la finestra «Parametri audio» (catene di plugin)
+audio_window.*       la finestra «Parametri audio» (dispositivi, volume, catene di plugin)
+audio_devices.*      elenco/apertura dei dispositivi Media Kit, test microfono e cuffie
 plugin_settings_window.*  la finestra universale delle impostazioni del plugin
 help_window.*        la finestra «Guida»
 settings.*           impostazioni del profilo, lingua, cartelle, audio.conf

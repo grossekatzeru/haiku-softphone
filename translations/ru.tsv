@@ -128,3 +128,8 @@ Haiku Softphone is free software under the MIT license.	Haiku Softphone — св
 Made with AI	Создано с помощью ИИ
 This program was created with the help of Claude, an AI assistant by Anthropic.	Эта программа создана с помощью Claude — ИИ-ассистента компании Anthropic.
 Could not copy a plugin (see the plugins folder of the program)	Не удалось скопировать плагин (см. папку plugins программы)
+System default	Системное по умолчанию
+Volume	Громкость
+Test	Тест
+Stop	Стоп
+Test failed: %error	Проверка не удалась: %error

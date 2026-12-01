@@ -13,9 +13,11 @@
 #include <fstream>
 #include <Message.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <vector>
 
 static BPath BaseSettingsDir()
 {
@@ -204,13 +206,18 @@ AudioSettings LoadAudioSettings()
                 "antialias=1\n"
                 "#\n"
                 "# Остальные фильтры - плагины в каталоге plugins/ (см.\n"
-                "# plugin_api.h). Порядок задаёт номер в имени файла.\n");
+                "# plugin_api.h). Порядок задаёт номер в имени файла.\n"
+                "#\n"
+                "# Устройства и громкость (их задаёт окно Настройки - Аудио):\n"
+                "# input_device=, output_device= - имя устройства в Media Kit,\n"
+                "# пусто - системное по умолчанию; input_gain=, output_gain= -\n"
+                "# громкость в процентах, 0..150, 100 - без изменения.\n");
             fclose(f);
         }
         return a;
     }
 
-    char line[256];
+    char line[512];
     while (fgets(line, sizeof(line), f)) {
         if (line[0] == '#' || line[0] == '\n')
             continue;
@@ -218,10 +225,56 @@ AudioSettings LoadAudioSettings()
         if (!eq)
             continue;
         *eq = '\0';
-        double val = atof(eq + 1);
+        std::string text(eq + 1);
+        while (!text.empty() && (text.back() == '\n' || text.back() == '\r'))
+            text.pop_back();
+        double val = atof(text.c_str());
         if (!strcmp(line, "antialias"))
             a.antialias = (val != 0);
+        else if (!strcmp(line, "input_device"))
+            a.inputDevice = text;
+        else if (!strcmp(line, "output_device"))
+            a.outputDevice = text;
+        else if (!strcmp(line, "input_gain"))
+            a.inputGain = std::max(0, std::min(150, (int)val));
+        else if (!strcmp(line, "output_gain"))
+            a.outputGain = std::max(0, std::min(150, (int)val));
     }
     fclose(f);
     return a;
+}
+
+void SaveAudioSetting(const std::string& key, const std::string& value)
+{
+    BPath path(SettingsDirPath().c_str(), "audio.conf");
+    LoadAudioSettings();                       // создаёт файл с комментариями, если его нет
+
+    std::vector<std::string> lines;
+    if (FILE *f = fopen(path.Path(), "r")) {
+        char buf[512];
+        while (fgets(buf, sizeof(buf), f)) {
+            std::string s(buf);
+            while (!s.empty() && (s.back() == '\n' || s.back() == '\r'))
+                s.pop_back();
+            lines.push_back(s);
+        }
+        fclose(f);
+    }
+
+    bool found = false;
+    const std::string prefix = key + "=";
+    for (std::string &s : lines) {
+        if (!s.empty() && s[0] != '#' && s.compare(0, prefix.size(), prefix) == 0) {
+            s = prefix + value;
+            found = true;
+        }
+    }
+    if (!found)
+        lines.push_back(prefix + value);
+
+    if (FILE *f = fopen(path.Path(), "w")) {
+        for (const std::string &s : lines)
+            fprintf(f, "%s\n", s.c_str());
+        fclose(f);
+    }
 }

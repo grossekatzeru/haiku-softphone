@@ -17,6 +17,7 @@
 #include "plugin_host.h"
 #include "events.h"
 #include "recorder.h"
+#include "audio_devices.h"
 
 #include <pthread.h>
 #include <atomic>
@@ -215,6 +216,17 @@ private:
                            const media_raw_audio_format &format);
     void FillPlayback(void *buffer, size_t size,
                       const media_raw_audio_format &format);
+    // Преобразование 8 кГц -> формат выбранной карты (частота, каналы, тип сэмпла)
+    void FillPlaybackConverted(void *buffer, size_t size,
+                               const media_raw_audio_format &format);
+    typedef void (*PlayFunc)(void *, void *, size_t, const media_raw_audio_format &);
+    // Плеер на выбранное устройство (device пусто или не открылось - системный
+    // выход через микшер). Если открыт узел карты, *held = true: после удаления
+    // плеера узел надо вернуть (ReleaseNode).
+    BSoundPlayer *NewPlayer(const media_raw_audio_format &fmt, const char *name,
+                            PlayFunc proc, const std::string &device,
+                            media_node *node, bool *held);
+    void ReleaseNode(media_node *node, bool *held);
 
     // Рингтон входящего вызова (отдельный BSoundPlayer, виден в Cortex
     // как узел "softphone ring" пока звонит)
@@ -274,6 +286,15 @@ private:
     int fPlayChannels = 1;
     std::vector<int16_t> fPlayL, fPlayR;
     std::atomic<float> fOutPeak{0.0f};  // пик выходного звука с прошлого опроса
+    std::atomic<float> fOutGain{1.0f};  // громкость наушников (0..1.5)
+    std::atomic<float> fInGain{1.0f};   // громкость микрофона (0..1.5)
+    media_node fPlayNode{};              // узел выбранных наушников (если открыт напрямую)
+    bool fPlayNodeHeld = false;
+    media_node fRingNode{};
+    bool fRingNodeHeld = false;
+    double fResPhase = 0.0;              // позиция интерполяции 8 кГц -> частота карты
+    int16_t fResTailL[2] = {0, 0}, fResTailR[2] = {0, 0};  // не использованные отсчёты 8 кГц
+    int fResTailCount = 0;
 
     BSoundPlayer *fRingPlayer = nullptr;
     BFileGameSound *fConnFile = nullptr; // свой звуковой файл "соединяюсь"

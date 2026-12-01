@@ -2,6 +2,7 @@
 #include "settings.h"
 #include "plugin_host.h"
 #include "plugin_settings_window.h"
+#include "audio_devices.h"
 
 #include <Alert.h>
 #include <Application.h>
@@ -15,9 +16,15 @@
 #include <MenuItem.h>
 #include <Path.h>
 #include <PopUpMenu.h>
+#include <GroupLayout.h>
 #include <Roster.h>
+#include <String.h>
+#include <Slider.h>
+#include <View.h>
 
 #include <algorithm>
+#include <cmath>
+#include <cstdio>
 #include <dirent.h>
 #include <fstream>
 #include <set>
@@ -102,6 +109,108 @@ bool CopyFile(const std::string& from, const std::string& to)
 
 } // namespace
 
+
+// Ползунок громкости 0..150 %: риски через 25 % (мелкие) и более длинная
+// риска на 100 % (на 2/3 длины).
+class GainSlider : public BSlider {
+public:
+    GainSlider(const char* name, const char* label, BMessage* msg)
+        : BSlider(name, label, msg, 0, 150, B_HORIZONTAL, B_TRIANGLE_THUMB)
+    {
+        fText[0] = '\0';
+        SetHashMarks(B_HASH_MARKS_BOTTOM);   // рисуем свои, но место под них нужно
+        SetHashMarkCount(7);
+    }
+
+    const char* UpdateText() const override
+    {
+        snprintf(fText, sizeof(fText), "%d%%", (int)Value());
+        return fText;
+    }
+
+    void DrawHashMarks() override
+    {
+        BRect bar = BarFrame();
+        const float half = ThumbFrame().Width() / 2;
+        const float left = bar.left + half;
+        const float width = bar.Width() - 2 * half;
+        SetHighUIColor(B_CONTROL_TEXT_COLOR, B_LIGHTEN_1_TINT);
+        for (int v = 0; v <= 150; v += 25) {
+            const float x = floorf(left + width * v / 150.0f) + 0.5f;
+            const float len = (v == 100) ? 8.0f : 3.0f;
+            StrokeLine(BPoint(x, bar.bottom + 3), BPoint(x, bar.bottom + 3 + len));
+        }
+    }
+
+private:
+    mutable char fText[16];
+};
+
+
+// Индикатор уровня: зелёный, жёлтый (выше -18 дБ), красный (выше -6 дБ);
+// после пика плавно спадает.
+class LevelView : public BView {
+public:
+    LevelView()
+        : BView("level", B_WILL_DRAW | B_PULSE_NEEDED), fLevel(0.0f)
+    {
+        SetViewColor(B_TRANSPARENT_COLOR);
+        SetExplicitMinSize(BSize(60, 12));
+        SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, 12));
+        SetExplicitPreferredSize(BSize(B_SIZE_UNSET, 12));
+    }
+
+    void SetLevel(float level)
+    {
+        if (level > fLevel)
+            fLevel = level;
+        else
+            fLevel = fLevel * 0.6f + level * 0.4f;
+        Invalidate();
+    }
+
+    void Pulse() override
+    {
+        if (fLevel > 0.0005f) {
+            fLevel *= 0.8f;
+            Invalidate();
+        } else if (fLevel != 0.0f) {
+            fLevel = 0.0f;
+            Invalidate();
+        }
+    }
+
+    void Draw(BRect) override
+    {
+        BRect r = Bounds();
+        SetHighUIColor(B_PANEL_BACKGROUND_COLOR, B_DARKEN_1_TINT);
+        FillRect(r);
+        r.InsetBy(1, 1);
+        float db = fLevel > 0.0001f ? 20.0f * log10f(fLevel) : -60.0f;
+        float frac = (db + 60.0f) / 60.0f;
+        if (frac < 0.0f) frac = 0.0f;
+        if (frac > 1.0f) frac = 1.0f;
+        const float yellow = r.left + r.Width() * 0.7f;
+        const float red = r.left + r.Width() * 0.9f;
+        const float end = r.left + r.Width() * frac;
+        SetHighColor(40, 170, 60);
+        FillRect(BRect(r.left, r.top, std::min(end, yellow), r.bottom));
+        if (end > yellow) {
+            SetHighColor(220, 190, 40);
+            FillRect(BRect(yellow, r.top, std::min(end, red), r.bottom));
+        }
+        if (end > red) {
+            SetHighColor(210, 50, 40);
+            FillRect(BRect(red, r.top, end, r.bottom));
+        }
+        SetHighUIColor(B_PANEL_BACKGROUND_COLOR, B_DARKEN_3_TINT);
+        StrokeRect(Bounds());
+    }
+
+private:
+    float fLevel;
+};
+
 AudioWindow::AudioWindow(BRect frame, BMessenger owner)
     : BWindow(frame, B_TRANSLATE("Audio parameters"), B_TITLED_WINDOW,
               B_NOT_ZOOMABLE | B_AUTO_UPDATE_SIZE_LIMITS),
@@ -144,13 +253,68 @@ AudioWindow::AudioWindow(BRect frame, BMessenger owner)
 
     BBox* boxes[2];
     const char* titles[2] = { B_TRANSLATE("Microphone"), B_TRANSLATE("Headphones") };
+    const AudioSettings audio = LoadAudioSettings();
+    fMic = new MicTester(BMessenger(this));
+    fTone = new ToneTester();
     for (int c = 0; c < 2; ++c) {
         fRows[c] = new BGroupView(B_VERTICAL, 6);
         boxes[c] = new BBox(c == 0 ? "box_mic" : "box_phones");
         boxes[c]->SetLabel(titles[c]);
-        BLayoutBuilder::Group<>(boxes[c], B_VERTICAL, 0)
-            .SetInsets(10, 15, 10, 10)
-            .Add(fRows[c]);
+
+        // выбор устройства: первым пунктом, во всю ширину
+        const std::string current = c == 0 ? audio.inputDevice : audio.outputDevice;
+        std::vector<std::string> devices = c == 0 ? ListAudioInputs() : ListAudioOutputs();
+        if (!current.empty()
+            && std::find(devices.begin(), devices.end(), current) == devices.end())
+            devices.push_back(current);       // выбрано раньше, сейчас не подключено
+
+        BPopUpMenu* menu = new BPopUpMenu(B_TRANSLATE("System default"), true, true);
+        for (int i = -1; i < (int)devices.size(); ++i) {
+            const std::string name = i < 0 ? std::string() : devices[i];
+            BMessage* m = new BMessage(MSG_AUDIO_DEVICE);
+            m->AddInt32("chain", c);
+            m->AddString("name", name.c_str());
+            BMenuItem* item = new BMenuItem(
+                i < 0 ? B_TRANSLATE("System default") : name.c_str(), m);
+            item->SetTarget(this);
+            menu->AddItem(item);
+            if (name == current)
+                item->SetMarked(true);
+        }
+        BMenuField* deviceField = new BMenuField("device", nullptr, menu);
+
+        fTestButton[c] = new BButton("test", B_TRANSLATE("Test"),
+            new BMessage(c == 0 ? MSG_AUDIO_MIC_TEST : MSG_AUDIO_TONE_TEST));
+        fTestButton[c]->SetTarget(this);
+
+        BGroupView* deviceRow = new BGroupView(B_HORIZONTAL, 6);
+        deviceRow->GroupLayout()->AddView(deviceField, 1.0f);
+        if (c == 1)                         // наушники: "Тест" в строке с устройством
+            deviceRow->GroupLayout()->AddView(fTestButton[1], 0.0f);
+
+        // громкость
+        BMessage* save = new BMessage(MSG_AUDIO_GAIN_SAVE);
+        save->AddInt32("chain", c);
+        fGain[c] = new GainSlider("gain", B_TRANSLATE("Volume"), save);
+        BMessage* live = new BMessage(MSG_AUDIO_GAIN_LIVE);
+        live->AddInt32("chain", c);
+        fGain[c]->SetModificationMessage(live);
+        fGain[c]->SetTarget(this);
+        fGain[c]->SetValue(c == 0 ? audio.inputGain : audio.outputGain);
+
+        BGroupLayout* layout = new BGroupLayout(B_VERTICAL, 6);
+        boxes[c]->SetLayout(layout);
+        layout->SetInsets(10, 15, 10, 10);
+        layout->AddView(deviceRow);
+        layout->AddView(fGain[c]);
+        if (c == 0) {                       // микрофон: уровень и "Тест" рядом
+            fLevel = new LevelView();
+            BGroupView* levelRow = new BGroupView(B_HORIZONTAL, 6);
+            levelRow->GroupLayout()->AddView(fLevel, 1.0f);
+            levelRow->GroupLayout()->AddView(fTestButton[0], 0.0f);
+            layout->AddView(levelRow);
+        }
+        layout->AddView(fRows[c]);
         boxes[c]->SetExplicitMinSize(BSize(380, B_SIZE_UNSET));
     }
 
@@ -168,14 +332,34 @@ AudioWindow::AudioWindow(BRect frame, BMessenger owner)
             .Add(close)
         .End();
 
+    SetPulseRate(50000);                // спад индикатора уровня
     _Rebuild(0);
     _Rebuild(1);
 }
 
 AudioWindow::~AudioWindow()
 {
+    _StopTests();
+    delete fMic;
+    delete fTone;
+    delete fToneRunner;
     delete fRebuildRunner[0];
     delete fRebuildRunner[1];
+}
+
+// Останавливает проверки микрофона и наушников (и возвращает кнопкам подписи)
+void AudioWindow::_StopTests()
+{
+    if (fMic)
+        fMic->Stop();
+    if (fTone)
+        fTone->Stop();
+    delete fToneRunner;
+    fToneRunner = nullptr;
+    for (int c = 0; c < 2; ++c) {
+        if (fTestButton[c] && fTestButton[c]->Window())
+            fTestButton[c]->SetLabel(B_TRANSLATE("Test"));
+    }
 }
 
 // Строки нельзя удалять прямо в обработчике выбора пункта: меню ещё
@@ -191,6 +375,7 @@ void AudioWindow::_RebuildLater(int chain)
 
 bool AudioWindow::QuitRequested()
 {
+    _StopTests();                       // отпускаем устройства до закрытия окна
     fOwner.SendMessage(MSG_AUDIO_CLOSED);
     return true;
 }
@@ -355,6 +540,79 @@ void AudioWindow::MessageReceived(BMessage* msg)
             v.erase(v.begin() + row);
         _Apply(chain);
         _RebuildLater(chain);
+        break;
+    }
+    case MSG_AUDIO_DEVICE: {
+        int32 chain;
+        const char* name;
+        if (msg->FindInt32("chain", &chain) != B_OK || msg->FindString("name", &name) != B_OK
+            || chain < 0 || chain > 1)
+            break;
+        _StopTests();
+        SaveAudioSetting(chain == 0 ? "input_device" : "output_device", name);
+        _Hint(B_TRANSLATE("Changes apply from the next call"));
+        break;
+    }
+    case MSG_AUDIO_GAIN_LIVE:
+    case MSG_AUDIO_GAIN_SAVE: {
+        int32 chain;
+        if (msg->FindInt32("chain", &chain) != B_OK || chain < 0 || chain > 1)
+            break;
+        const int value = fGain[chain]->Value();
+        if (chain == 0)
+            fMic->SetGain(value);
+        else
+            fTone->SetGain(value);
+        if (msg->what == MSG_AUDIO_GAIN_SAVE) {
+            SaveAudioSetting(chain == 0 ? "input_gain" : "output_gain",
+                             std::to_string(value));
+            _Hint(B_TRANSLATE("Changes apply from the next call"));
+        }
+        break;
+    }
+    case MSG_AUDIO_MIC_TEST: {
+        if (fMic->Running()) {
+            _StopTests();
+            break;
+        }
+        _StopTests();
+        const AudioSettings a = LoadAudioSettings();
+        status_t err = fMic->Start(a.inputDevice, fGain[0]->Value());
+        if (err != B_OK) {
+            BString s(B_TRANSLATE("Test failed: %error"));
+            s.ReplaceFirst("%error", strerror(err));
+            _Hint(s.String());
+            break;
+        }
+        fTestButton[0]->SetLabel(B_TRANSLATE("Stop"));
+        break;
+    }
+    case MSG_AUDIO_TONE_TEST: {
+        if (fTone->Running()) {
+            _StopTests();
+            break;
+        }
+        _StopTests();
+        const AudioSettings a = LoadAudioSettings();
+        status_t err = fTone->Start(a.outputDevice, fGain[1]->Value());
+        if (err != B_OK) {
+            BString s(B_TRANSLATE("Test failed: %error"));
+            s.ReplaceFirst("%error", strerror(err));
+            _Hint(s.String());
+            break;
+        }
+        fTestButton[1]->SetLabel(B_TRANSLATE("Stop"));
+        BMessage stop(MSG_AUDIO_TONE_STOP);
+        fToneRunner = new BMessageRunner(BMessenger(this), &stop, 3000000, 1);
+        break;
+    }
+    case MSG_AUDIO_TONE_STOP:
+        _StopTests();
+        break;
+    case MSG_AUDIO_LEVEL: {
+        float level;
+        if (fMic->Running() && msg->FindFloat("level", &level) == B_OK && fLevel)
+            fLevel->SetLevel(level);
         break;
     }
     case MSG_AUDIO_REBUILD: {

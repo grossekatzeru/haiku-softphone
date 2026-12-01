@@ -17,12 +17,25 @@
 #include <string>
 #include <vector>
 
+#include "audio_devices.h"
+
+class BButton;
+class BMenuField;
+class GainSlider;
+class LevelView;
+
 enum {
     MSG_AUDIO_PICK   = 'apck',   // выбран плагин: "chain", "row", "name"
     MSG_AUDIO_REMOVE = 'arem',   // кнопка "-": "chain", "row"
     MSG_AUDIO_CONF   = 'acfg',   // шестигранник: "chain", "row"
     MSG_AUDIO_REBUILD = 'arbd', // перерисовать панель (отложенно): "chain"
-    MSG_AUDIO_CLOSED = 'aucl'    // окно закрыто (окно -> главное)
+    MSG_AUDIO_CLOSED = 'aucl',   // окно закрыто (окно -> главное)
+    MSG_AUDIO_DEVICE = 'adev',   // выбрано устройство: "chain", "name" ("" - системное)
+    MSG_AUDIO_GAIN_LIVE = 'aglv', // ползунок двигают: "chain"
+    MSG_AUDIO_GAIN_SAVE = 'agsv', // ползунок отпустили: "chain"
+    MSG_AUDIO_MIC_TEST  = 'amtt', // кнопка "Тест" микрофона
+    MSG_AUDIO_TONE_TEST = 'attt', // кнопка "Тест" наушников
+    MSG_AUDIO_TONE_STOP = 'atts'  // синус сам выключается через 3 секунды
 };
 
 class AudioWindow : public BWindow {
@@ -35,6 +48,7 @@ public:
 private:
     struct Source { std::string name, path; };
 
+    void _StopTests();
     void _Rebuild(int chain);
     void _Apply(int chain);
     void _Hint(const char* text);
@@ -44,6 +58,12 @@ private:
     std::vector<std::string> fNames[2];    // имена плагинов по порядку (пусто - нет)
     std::vector<Source>      fAvailable;   // что есть в ../plugins
     BStringView* fHint;
+    GainSlider*  fGain[2] = { nullptr, nullptr };
+    LevelView*   fLevel = nullptr;               // уровень микрофона
+    BButton*     fTestButton[2] = { nullptr, nullptr };
+    MicTester*   fMic = nullptr;
+    ToneTester*  fTone = nullptr;
+    BMessageRunner* fToneRunner = nullptr;
     BMessageRunner* fRebuildRunner[2] = { nullptr, nullptr };
     void _RebuildLater(int chain);
 };

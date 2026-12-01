@@ -13,7 +13,7 @@ NAME = softphone
 TYPE = APP
 APP_MIME_SIG = application/x-vnd.haiku-softphone
 
-SRCS = main.cpp gui.cpp sip_engine.cpp settings.cpp plugin_host.cpp events.cpp tray.cpp recorder.cpp audio_window.cpp plugin_settings_window.cpp help_window.cpp
+SRCS = main.cpp gui.cpp sip_engine.cpp settings.cpp plugin_host.cpp events.cpp tray.cpp recorder.cpp audio_window.cpp audio_devices.cpp plugin_settings_window.cpp help_window.cpp
 
 RDEFS = softphone.rdef
 RSRCS =

@@ -3,6 +3,7 @@
  */
 #include "sip_engine.h"
 #include "settings.h"
+#include "audio_devices.h"
 
 #define DEBUG_MODULE "softphone"
 #define DEBUG_LEVEL 7
@@ -73,6 +74,13 @@ unsigned char linear2ulaw(int16_t sample)
     mantissa = (sample >> (exponent + 3)) & 0x0F;
     ulawbyte = (unsigned char)~(sign | (exponent << 4) | mantissa);
     return ulawbyte;
+}
+
+static inline int16_t ClipToInt16(float v)
+{
+    if (v > 32767.0f) return 32767;
+    if (v < -32768.0f) return -32768;
+    return (int16_t)v;
 }
 
 // Пиковый уровень сигнала прямо на "сырых" данных из BMediaRecorder
@@ -1076,6 +1084,11 @@ void SipEngine::StartPlayback()
     fPlayL.assign(4096, 0);
     fPlayR.assign(4096, 0);
     fOutPeak.store(0.0f);
+    fResPhase = 0.0;
+    fResTailCount = 0;
+
+    const AudioSettings audio = LoadAudioSettings();
+    fOutGain.store(AudioGainFactor(audio.outputGain));
 
     media_raw_audio_format fmt = media_raw_audio_format::wildcard;
     fmt.frame_rate    = 8000;
@@ -1084,11 +1097,13 @@ void SipEngine::StartPlayback()
     fmt.byte_order    = B_MEDIA_HOST_ENDIAN;
     fmt.buffer_size   = 160 * sizeof(int16_t) * fPlayChannels; // 20 мс
 
-    fPlayer = new BSoundPlayer(&fmt, "softphone", PlayProc_s, nullptr, this);
+    fPlayer = NewPlayer(fmt, "softphone", PlayProc_s, audio.outputDevice,
+                        &fPlayNode, &fPlayNodeHeld);
     if (fPlayer->InitCheck() != B_OK) {
         PostEvent(EV_AUDIO_OUT_ERROR, strerror(fPlayer->InitCheck()));
         delete fPlayer;
         fPlayer = nullptr;
+        ReleaseNode(&fPlayNode, &fPlayNodeHeld);
         fOutPlugins.Unload();
         return;
     }
@@ -1103,7 +1118,43 @@ void SipEngine::StopPlayback()
     fPlayer->Stop();
     delete fPlayer; // поток колбэка остановлен - плагины можно выгружать
     fPlayer = nullptr;
+    ReleaseNode(&fPlayNode, &fPlayNodeHeld);
     fOutPlugins.Unload();
+}
+
+void SipEngine::ReleaseNode(media_node *node, bool *held)
+{
+    if (!*held)
+        return;
+    if (BMediaRoster *roster = BMediaRoster::Roster())
+        roster->ReleaseNode(*node);
+    *held = false;
+}
+
+BSoundPlayer *SipEngine::NewPlayer(const media_raw_audio_format &fmt, const char *name,
+                                   PlayFunc proc,
+                                   const std::string &device, media_node *node,
+                                   bool *held)
+{
+    *held = false;
+    if (!device.empty()) {
+        if (OpenAudioOutputNode(device, node) == B_OK) {
+            *held = true;
+            media_multi_audio_format any = media_multi_audio_format::wildcard;
+            BSoundPlayer *p = new BSoundPlayer(*node, &any, name, nullptr, proc,
+                                               nullptr, this);
+            if (p->InitCheck() == B_OK)
+                return p;
+            fprintf(stderr, "устройство вывода '%s': %s, берём системное\n",
+                    device.c_str(), strerror(p->InitCheck()));
+            delete p;
+            ReleaseNode(node, held);
+        } else {
+            fprintf(stderr, "устройство вывода '%s' не найдено, берём системное\n",
+                    device.c_str());
+        }
+    }
+    return new BSoundPlayer(&fmt, name, proc, nullptr, this);
 }
 
 void SipEngine::PlayProc_s(void *cookie, void *buffer, size_t size,
@@ -1117,6 +1168,14 @@ void SipEngine::PlayProc_s(void *cookie, void *buffer, size_t size,
 void SipEngine::FillPlayback(void *buffer, size_t size,
                              const media_raw_audio_format &format)
 {
+    // Системный выход через микшер: 8 кГц, 16 бит - как заказывали. Выбранная
+    // карта может дать любой формат - тогда преобразуем.
+    if (format.format != media_raw_audio_format::B_AUDIO_SHORT
+        || (format.frame_rate > 0 && format.frame_rate != 8000)) {
+        FillPlaybackConverted(buffer, size, format);
+        return;
+    }
+
     int16_t *out = static_cast<int16_t *>(buffer);
     const size_t channels = format.channel_count ? format.channel_count : 1;
     size_t frames = size / (sizeof(int16_t) * channels);
@@ -1134,6 +1193,15 @@ void SipEngine::FillPlayback(void *buffer, size_t size,
         fOutPlugins.ProcessStereo(l, r, frames);
     } else {
         fOutPlugins.Process(l, frames);
+    }
+
+    const float gain = fOutGain.load(std::memory_order_relaxed);
+    if (gain != 1.0f) {
+        for (size_t i = 0; i < frames; ++i) {
+            l[i] = ClipToInt16(l[i] * gain);
+            if (channels >= 2)
+                r[i] = ClipToInt16(r[i] * gain);
+        }
     }
 
     int peak = 0;
@@ -1162,55 +1230,162 @@ void SipEngine::FillPlayback(void *buffer, size_t size,
         memset(static_cast<char *>(buffer) + doneBytes, 0, size - doneBytes);
 }
 
+// Выбранная карта: другая частота (например 48 кГц), число каналов и тип
+// сэмпла. Берём из кольца столько 8-кГц отсчётов, сколько нужно, прогоняем
+// через плагины и громкость и растягиваем линейной интерполяцией; фаза
+// интерполяции переносится между буферами.
+void SipEngine::FillPlaybackConverted(void *buffer, size_t size,
+                                      const media_raw_audio_format &format)
+{
+    const size_t bytes = AudioSampleBytes(format.format);
+    const size_t channels = format.channel_count ? format.channel_count : 1;
+    if (bytes == 0) {
+        memset(buffer, 0, size);
+        return;
+    }
+    double rate = format.frame_rate > 0 ? format.frame_rate : 8000.0;
+    if (rate < 8000.0)
+        rate = 8000.0;
+    const double step = 8000.0 / rate;                 // отсчётов 8 кГц на кадр карты
+
+    size_t frames = size / (bytes * channels);
+    // Нужны отсчёты x[0..M-1], M = floor(phase + (frames-1)*step) + 2: выход k
+    // лежит между x[i] и x[i+1], i = floor(phase + k*step). В начале буфера
+    // уже есть "хвост" прошлого (1-2 отсчёта), остальное берём из кольца.
+    const size_t kMaxIn = fPlayL.size() - 6;
+    while (frames > 0 && (size_t)floor(fResPhase + (frames - 1) * step) + 2 > kMaxIn)
+        --frames;
+    if (frames == 0) {
+        memset(buffer, 0, size);
+        return;
+    }
+    const size_t M = (size_t)floor(fResPhase + (frames - 1) * step) + 2;
+    const size_t t = (size_t)fResTailCount;
+    const size_t nNew = M > t ? M - t : 0;
+
+    int16_t *l = fPlayL.data() + t;
+    int16_t *r = fPlayR.data() + t;
+    const bool stereo = channels >= 2;
+    if (nNew > 0) {
+        size_t got = fRing ? fRing->Read(l, nNew) : 0;
+        if (got < nNew)
+            memset(l + got, 0, (nNew - got) * sizeof(int16_t));
+        if (stereo) {
+            memcpy(r, l, nNew * sizeof(int16_t));
+            fOutPlugins.ProcessStereo(l, r, nNew);
+        } else {
+            fOutPlugins.Process(l, nNew);
+        }
+
+        const float gain = fOutGain.load(std::memory_order_relaxed);
+        int peak = 0;
+        for (size_t i = 0; i < nNew; ++i) {
+            l[i] = ClipToInt16(l[i] * gain);
+            peak = std::max(peak, l[i] < 0 ? -(int)l[i] : (int)l[i]);
+            if (stereo) {
+                r[i] = ClipToInt16(r[i] * gain);
+                peak = std::max(peak, r[i] < 0 ? -(int)r[i] : (int)r[i]);
+            }
+        }
+        float pk = peak / 32768.0f;
+        if (pk > 1.0f) pk = 1.0f;
+        if (pk > fOutPeak.load(std::memory_order_relaxed))
+            fOutPeak.store(pk, std::memory_order_relaxed);
+    }
+    for (size_t i = 0; i < t; ++i) {       // хвост прошлого буфера - в начало
+        fPlayL[i] = fResTailL[i];
+        fPlayR[i] = fResTailR[i];
+    }
+    const int16_t *xl = fPlayL.data();
+    const int16_t *xr = fPlayR.data();
+
+    uint8_t *out = static_cast<uint8_t *>(buffer);
+    double pos = fResPhase;
+    for (size_t k = 0; k < frames; ++k, pos += step) {
+        const size_t i = (size_t)floor(pos);
+        const float frac = (float)(pos - (double)i);
+        const float vl = (xl[i] * (1.0f - frac) + xl[i + 1] * frac) / 32768.0f;
+        const float vr = stereo
+            ? (xr[i] * (1.0f - frac) + xr[i + 1] * frac) / 32768.0f : vl;
+        uint8_t *frame = out + k * channels * bytes;
+        for (size_t c = 0; c < channels; ++c)
+            AudioWriteSample(frame + c * bytes, format.format,
+                             c == 0 ? vl : (c == 1 ? vr : 0.0f));
+    }
+
+    // дальше начнём с x[shift]; всё, что правее (1-2 отсчёта), запоминаем
+    const size_t shift = (size_t)floor(pos);
+    fResPhase = pos - (double)shift;
+    size_t left = M > shift ? M - shift : 0;
+    if (left > 2)
+        left = 2;
+    for (size_t i = 0; i < left; ++i) {
+        fResTailL[i] = xl[shift + i];
+        fResTailR[i] = xr[shift + i];
+    }
+    fResTailCount = (int)left;
+
+    const size_t doneBytes = frames * channels * bytes;
+    if (doneBytes < size)
+        memset(out + doneBytes, 0, size - doneBytes);
+}
+
 // Рингтон: 440+480 Гц, "дзынь-дзынь" 0.4 с + пауза 0.2 с + 0.4 с, затем
 // тишина до конца 4-секундного такта. Генерируется прямо в колбэке.
 void SipEngine::RingBufferProc(void *cookie, void *buffer, size_t size,
-                               const media_raw_audio_format &)
+                               const media_raw_audio_format &format)
 {
     SipEngine *self = static_cast<SipEngine *>(cookie);
-    int16_t *out = static_cast<int16_t *>(buffer);
-    const size_t frames = size / sizeof(int16_t);
-    const uint64_t kRate = 8000;
-
-    if (self->fRingKind == 1) {
-        // "Соединяюсь": тихое "пи-пип" (740 и 880 Гц по 90 мс) раз в 2 секунды
-        const uint64_t kCyc = 2 * kRate;
-        const double kTp = 6.283185307179586;
-        for (size_t i = 0; i < frames; ++i) {
-            uint64_t p = self->fRingPos % kCyc;
-            self->fRingPos++;
-            double f = 0;
-            uint64_t q = 0;
-            if (p < 720)                    { f = 740.0; q = p; }
-            else if (p >= 1600 && p < 2320) { f = 880.0; q = p - 1600; }
-            if (f == 0) { out[i] = 0; continue; }
-            double env = 1.0;
-            if (q < 40) env = q / 40.0;
-            else if (q > 720 - 40) env = (720 - q) / 40.0;
-            out[i] = (int16_t)(sin(kTp * f * double(p) / kRate) * env * 0.18 * 32767.0);
-        }
+    const size_t bytes = AudioSampleBytes(format.format);
+    const size_t channels = format.channel_count ? format.channel_count : 1;
+    if (bytes == 0) {
+        memset(buffer, 0, size);
         return;
     }
-    const uint64_t kCycle = 4 * kRate;
-    const double kTwoPi = 6.283185307179586;
+    const size_t frames = size / (bytes * channels);
+    const double rate = format.frame_rate > 0 ? format.frame_rate : 8000.0;
+    const double kTp = 6.283185307179586;
+    const float gain = self->fOutGain.load(std::memory_order_relaxed);
+    uint8_t *out = static_cast<uint8_t *>(buffer);
 
+    // Время считаем в секундах, поэтому тон не зависит от частоты карты.
     for (size_t i = 0; i < frames; ++i) {
-        uint64_t p = self->fRingPos % kCycle;
-        self->fRingPos++;
+        const double t = double(self->fRingPos++) / rate;
+        float v = 0.0f;
 
-        bool on = (p < 3200) || (p >= 4800 && p < 8000);
-        if (!on) {
-            out[i] = 0;
-            continue;
+        if (self->fRingKind == 1) {
+            // "Соединяюсь": тихое "пи-пип" (740 и 880 Гц по 90 мс) раз в 2 секунды
+            const double cyc = fmod(t, 2.0);
+            double f = 0, q = 0;
+            if (cyc < 0.09)                      { f = 740.0; q = cyc; }
+            else if (cyc >= 0.2 && cyc < 0.29)   { f = 880.0; q = cyc - 0.2; }
+            if (f > 0) {
+                double env = 1.0;
+                if (q < 0.005) env = q / 0.005;
+                else if (q > 0.09 - 0.005) env = (0.09 - q) / 0.005;
+                v = (float)(sin(kTp * f * cyc) * env * 0.18);
+            }
+        } else {
+            // 440+480 Гц, "дзынь-дзынь" 0.4 с + пауза 0.2 с + 0.4 с, затем
+            // тишина до конца 4-секундного такта
+            const double cyc = fmod(t, 4.0);
+            const bool on = (cyc < 0.4) || (cyc >= 0.6 && cyc < 1.0);
+            if (on) {
+                const double q = (cyc < 0.4) ? cyc : cyc - 0.6;   // позиция внутри звонка
+                double env = 1.0;                                    // плавные края ~5 мс
+                if (q < 0.005) env = q / 0.005;
+                else if (q > 0.4 - 0.005) env = (0.4 - q) / 0.005;
+                v = (float)(0.5 * (sin(kTp * 440.0 * cyc) + sin(kTp * 480.0 * cyc))
+                            * env * 0.4);
+            }
         }
-        uint64_t q = (p < 3200) ? p : p - 4800;      // позиция внутри звонка
-        double env = 1.0;                             // плавные края ~5 мс
-        if (q < 40) env = q / 40.0;
-        else if (q > 3200 - 40) env = (3200 - q) / 40.0;
-        double t = double(p) / kRate;
-        double v = 0.5 * (sin(kTwoPi * 440.0 * t) + sin(kTwoPi * 480.0 * t));
-        out[i] = (int16_t)(v * env * 0.4 * 32767.0);
+        v *= gain;
+        for (size_t ch = 0; ch < channels; ++ch)
+            AudioWriteSample(out + (i * channels + ch) * bytes, format.format, v);
     }
+    const size_t done = frames * channels * bytes;
+    if (done < size)
+        memset(out + done, 0, size - done);
 }
 
 void SipEngine::StartRingtone(int kind)
@@ -1228,11 +1403,14 @@ void SipEngine::StartRingtone(int kind)
     fmt.buffer_size   = 320;
 
     fRingPos = 0;
-    BSoundPlayer *p = new BSoundPlayer(&fmt, "softphone ring", RingBufferProc,
-                                       nullptr, this);
+    const AudioSettings audio = LoadAudioSettings();
+    fOutGain.store(AudioGainFactor(audio.outputGain));
+    BSoundPlayer *p = NewPlayer(fmt, "softphone ring", RingBufferProc,
+                                audio.outputDevice, &fRingNode, &fRingNodeHeld);
     if (p->InitCheck() != B_OK) {
         PostEvent(EV_RING_OUT_ERROR, strerror(p->InitCheck()));
         delete p;
+        ReleaseNode(&fRingNode, &fRingNodeHeld);
         return;
     }
     p->Start();
@@ -1253,6 +1431,7 @@ void SipEngine::StopRingtone()
     fRingPlayer->Stop();
     delete fRingPlayer;
     fRingPlayer = nullptr;
+    ReleaseNode(&fRingNode, &fRingNodeHeld);
 }
 
 // Звук на время соединения. Если в
@@ -1302,7 +1481,16 @@ void SipEngine::StartCapture()
         return;
     }
 
-    status_t err = roster->GetAudioInput(&fCaptureInputNode);
+    const AudioSettings as = LoadAudioSettings();
+    fInGain.store(AudioGainFactor(as.inputGain));
+
+    status_t err = OpenAudioInputNode(as.inputDevice, &fCaptureInputNode);
+    if (err != B_OK) {
+        if (!as.inputDevice.empty())
+            fprintf(stderr, "устройство ввода '%s' не найдено, берём системное\n",
+                    as.inputDevice.c_str());
+        err = roster->GetAudioInput(&fCaptureInputNode);
+    }
     if (err != B_OK) {
         PostEvent(EV_NO_AUDIO_INPUT, strerror(err));
         return;
@@ -1343,7 +1531,6 @@ void SipEngine::StartCapture()
     }
 
     {
-        AudioSettings as = LoadAudioSettings();
         fDsp.Reset();
         fDsp.SetAntiAlias(as.antialias);
 
@@ -1410,11 +1597,16 @@ void SipEngine::RecordHook_s(void *cookie, bigtime_t, void *data, size_t size, c
 
 void SipEngine::OnCapturedBuffer(void *data, size_t size, const media_format &format)
 {
-    PostLevel(ComputePeakLevel(data, size, format.u.raw_audio));
+    const float gain = fInGain.load(std::memory_order_relaxed);
+    PostLevel(std::min(1.0f, ComputePeakLevel(data, size, format.u.raw_audio) * gain));
 
     std::vector<int16_t> pcm8k;
     if (!fDsp.Resample(data, size, format.u.raw_audio, pcm8k))
         return;
+    if (gain != 1.0f) {
+        for (int16_t &s : pcm8k)
+            s = ClipToInt16(s * gain);
+    }
 
     static const size_t kFrameSamples = 160;
 

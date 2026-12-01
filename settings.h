@@ -49,6 +49,17 @@ struct AudioSettings {
     // диапазон - собеседник услышит шипение и металлический оттенок
     // ("плохая связь"). По умолчанию включён.
     bool antialias = true;
+
+    // Устройства по имени из Media Kit; пусто - системное по умолчанию.
+    std::string inputDevice;
+    std::string outputDevice;
+    // Громкость в процентах, 0..150 (100 - без изменения).
+    int inputGain  = 100;
+    int outputGain = 100;
 };
 
 AudioSettings LoadAudioSettings();
+
+// Записывает в audio.conf одну строку ключ=значение (остальные строки и
+// комментарии сохраняются; если ключа нет - строка добавляется в конец).
+void SaveAudioSetting(const std::string& key, const std::string& value);

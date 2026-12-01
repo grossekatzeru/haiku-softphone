@@ -106,7 +106,8 @@ main.cpp, gui.*      the application and window (BApplication/BWindow), tabs,
 sip_engine.*         the engine: SIP/RTP (libre), Media Kit, G.711, recording,
                      plugin chains; knows nothing about the window (messages only)
 recorder.*           call recording to stereo WAV
-audio_window.*       the "Audio parameters" window (plugin chains)
+audio_window.*       the "Audio parameters" window (devices, volume, plugin chains)
+audio_devices.*      Media Kit device list/opening, microphone and headphones test
 plugin_settings_window.*  the universal plugin settings window
 help_window.*        the "Help" window
 settings.*           profile settings, language, folders, audio.conf
