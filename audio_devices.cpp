@@ -1,5 +1,6 @@
 #include "audio_devices.h"
 
+#include <MediaAddOn.h>
 #include <MediaRoster.h>
 #include <Message.h>
 
@@ -25,8 +26,7 @@ void AddUnique(std::vector<std::string>& v, const char* name)
 
 media_format RawAudioFormat()
 {
-    media_format fmt;
-    memset(&fmt, 0, sizeof(fmt));
+    media_format fmt;                    // конструктор обнуляет структуру
     fmt.type = B_MEDIA_RAW_AUDIO;
     fmt.u.raw_audio = media_raw_audio_format::wildcard;
     return fmt;
